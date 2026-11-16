@@ -76,6 +76,7 @@ fn name(grouped: bool, process: GroupPid) -> String {
 }
 
 /// A Pod alone, as a group of one.
+#[cfg(test)]
 pub fn alone(manifest: Manifest) -> Pods {
     Pods::from([(0, manifest)])
 }
