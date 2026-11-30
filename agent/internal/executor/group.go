@@ -20,10 +20,16 @@ import (
 // restore failed, which may have to wait for the coordinator.
 const groupFailTimeout = 30 * time.Second
 
-// admitCapture runs a capture's admission: the member publishes its Pod IP, its
+// admitCapture runs a capture's admission: the member refuses a hostNetwork
+// Pod when the capture keeps its TCP connections, publishes its Pod IP, its
 // Pod's UID and its captured container, reads every other member's, and passes
 // the admitted barrier, after which the attempt commits.
-func admitCapture(ctx context.Context, g *group.Member, podIP, podUID, container string) error {
+func admitCapture(ctx context.Context, g *group.Member, podIP, podUID, container string,
+	hostNetwork, keepsConnections bool,
+) error {
+	if err := checkPodNetwork("the source Pod", hostNetwork, keepsConnections); err != nil {
+		return err
+	}
 	ip, err := netip.ParseAddr(podIP)
 	if err != nil {
 		return fmt.Errorf("the Pod's IP: %w", err)
